@@ -1,0 +1,47 @@
+services:
+  mongodb:
+    image: mongo:4.4
+    container_name: absensi_mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - absensi_network
+
+  backend:
+    build: ./backend
+    container_name: absensi_backend
+    restart: always
+    ports:
+      - "5100:5100"
+    environment:
+      - PORT=5100
+      - MONGODB_URI=mongodb://mongodb:27017/absensi_db
+      - JWT_SECRET=rahasia_jwt_absensi_2024
+      - JWT_EXPIRES_IN=7d
+    depends_on:
+      - mongodb
+    networks:
+      - absensi_network
+
+  frontend:
+    build: ./frontend
+    container_name: absensi_frontend
+    restart: always
+    ports:
+      - "3500:3500"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000/api
+    depends_on:
+      - backend
+    networks:
+      - absensi_network
+
+volumes:
+  mongodb_data:
+
+networks:
+  absensi_network:
+    driver: bridge
